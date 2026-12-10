@@ -1,6 +1,7 @@
 #ifndef BOOTLOADER_H
 #define BOOTLOADER_H
 
+#include <stdbool.h>
 #include <stdint.h>
 
 #define SLOT_A_BASE 0x08020000u
@@ -47,5 +48,8 @@ struct BootStateRecord build_boot_state_record(enum BootState state, uint32_t se
 /* Returns the valid record with the highest sequence, or NULL. */
 __attribute__((warn_unused_result))
 const struct BootStateRecord *find_latest_boot_state_record(void);
+
+/* Checks the initial stack pointer and reset vector of slot A or B. */
+bool boot_image_vectors_valid(uintptr_t vector_base);
 
 #endif

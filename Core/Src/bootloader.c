@@ -60,3 +60,23 @@ const struct BootStateRecord *find_latest_boot_state_record(void)
 
     return latest;
 }
+
+bool boot_image_vectors_valid(uintptr_t vector_base)
+{
+    if (vector_base != SLOT_A_BASE && vector_base != SLOT_B_BASE) {
+        return false;
+    }
+
+    const volatile uint32_t *const vectors = (const volatile uint32_t *)vector_base;
+    const uint32_t app_ram_start = BOOT_INFO_ADDRESS + 8u;
+    const uint32_t initial_msp = vectors[0];
+    if (initial_msp <= app_ram_start || initial_msp > SRAM_END || (initial_msp & 7u) != 0u) {
+        return false;
+    }
+
+    const uint32_t reset_vector = vectors[1];
+    const uintptr_t reset_address = reset_vector & ~1u;
+    return (reset_vector & 1u) != 0u &&
+           reset_address >= vector_base + 2u * sizeof(vectors[0]) &&
+           reset_address < vector_base + SLOT_SIZE;
+}
