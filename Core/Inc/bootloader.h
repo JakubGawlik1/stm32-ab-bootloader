@@ -14,6 +14,7 @@
 #define STATE_SECTOR2_SIZE (STATE_END - STATE_SECTOR2_BASE)
 #define VALID_COMMIT 0u
 
+/* First word holds the latest state record address, or zero. */
 #define BOOT_INFO_ADDRESS 0x20000000u
 #define SRAM_END 0x20020000u
 
@@ -42,5 +43,9 @@ uint32_t boot_state_record_crc(uint32_t state, uint32_t sequence);
 
 /* The flash writer must program the commit word last. */
 struct BootStateRecord build_boot_state_record(enum BootState state, uint32_t sequence);
+
+/* Returns the valid record with the highest sequence, or NULL. */
+__attribute__((warn_unused_result))
+const struct BootStateRecord *find_latest_boot_state_record(void);
 
 #endif

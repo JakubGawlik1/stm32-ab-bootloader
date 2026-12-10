@@ -41,6 +41,10 @@
 
 int main(void)
 {
+    const struct BootStateRecord *latest_record = find_latest_boot_state_record();
+    volatile uint32_t *const record_address = (volatile uint32_t *)(uintptr_t)BOOT_INFO_ADDRESS;
+    *record_address = (uint32_t)(uintptr_t)latest_record;
+
     while (1) {
     }
 }

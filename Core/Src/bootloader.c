@@ -32,3 +32,31 @@ struct BootStateRecord build_boot_state_record(enum BootState state, uint32_t se
         .commit = VALID_COMMIT,
     };
 }
+
+const struct BootStateRecord *find_latest_boot_state_record(void)
+{
+    _Static_assert(STATE_SECTOR1_SIZE % sizeof(struct BootStateRecord) == 0,
+                   "Records must not cross the state sector boundary");
+
+    const struct BootStateRecord *latest = NULL;
+    for (uintptr_t address = STATE_SECTOR1_BASE;
+         address <= STATE_END - sizeof(struct BootStateRecord);
+         address += sizeof(struct BootStateRecord)) {
+        const struct BootStateRecord *record = (const struct BootStateRecord *)address;
+
+        if (record->commit != VALID_COMMIT ||
+            record->state < A_CONFIRMED || record->state > B_CONFIRMED_A_TRIAL) {
+            continue;
+        }
+
+        if (record->crc != boot_state_record_crc(record->state, record->sequence)) {
+            continue;
+        }
+
+        if (latest == NULL || record->sequence > latest->sequence) {
+            latest = record;
+        }
+    }
+
+    return latest;
+}
